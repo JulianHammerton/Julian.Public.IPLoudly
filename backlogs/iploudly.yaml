@@ -1,0 +1,12 @@
+# IPLoudly's backlog, kept in this repository and followed by the Horde Warboss.
+# Add Quests on the website, or edit this file (the GitHub app works); the board follows it.
+board: IPLoudly
+repo: JulianHammerton/Julian.Public.IPLoudly
+source: git
+path: backlogs/iploudly.yaml
+defaults:
+  executor: auto-code
+  required_caps: [agent]
+  review_spec: [text]
+campaigns: []
+quests: []
