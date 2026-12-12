@@ -9,4 +9,25 @@ defaults:
   required_caps: [agent]
   review_spec: [text]
 campaigns: []
-quests: []
+quests:
+  - key: IPLO-1
+    title: Dictionary to IP
+    description: |
+      Any IP address should be turnable into a readily readable set of words.  This process should be reversable - i.e. the set of words can be converted into an ip address
+
+      The idea behind this for sharing your ip address over a voice chat such as dischord, without actually sharing the direct numbers
+
+
+      Code should be runnable from both C# and Python.  Open to ideas on how this can be implemented
+    acceptance: |
+      Words should be readily readable - i.e. simple and plain English
+
+      The full range of IP addresses should be mappable
+
+      Code should be runnable from both C# and Python.
+    gherkin: |
+      Given an IP address,
+      The library output should a set of words
+
+      Given a set of words,
+      These should map into an IP address
