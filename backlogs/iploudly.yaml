@@ -9,4 +9,10 @@ defaults:
   required_caps: [agent]
   review_spec: [text]
 campaigns: []
-quests: []
+quests:
+  - key: IPLO-3
+    title: Github readme input boxes
+    description: If possible, I would like a text box on the readme where you can etner an ip address and it will convert it (based on the default values)
+    acceptance: |
+      User input to highlight behaviour on github readme page
+      https://github.com/JulianHammerton/Julian.Public.IPLoudly/tree/main
