@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IP Loudly: say an IP address out loud</title>
+<style>
+  :root { color-scheme: light dark; --accent: #2f6fdb; --muted: #6b7280; --bad: #c0392b; }
+  body { font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; max-width: 44rem; margin: 2rem auto; padding: 0 1rem; }
+  h1 { margin-bottom: .25rem; }
+  p.lead { margin-top: 0; color: var(--muted); }
+  label { display: block; font-weight: 600; margin: 1.5rem 0 .4rem; }
+  input { width: 100%; box-sizing: border-box; font: inherit; font-size: 1.15rem; padding: .6rem .75rem;
+          border: 2px solid var(--muted); border-radius: .5rem; }
+  input:focus { outline: none; border-color: var(--accent); }
+  #result { margin-top: 1rem; padding: .9rem 1rem; border-radius: .5rem; min-height: 1.5em;
+            background: rgba(127,127,127,.12); font-size: 1.25rem; word-break: break-word; }
+  #result.error { color: var(--bad); font-size: 1rem; }
+  #result .what { display: block; font-size: .85rem; color: var(--muted); }
+  button { font: inherit; margin-top: .6rem; padding: .35rem .9rem; border-radius: .4rem; cursor: pointer; }
+  .examples a { margin-right: .75rem; white-space: nowrap; }
+  footer { margin-top: 2.5rem; font-size: .9rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<h1>IP Loudly</h1>
+<p class="lead">Type an IP address to get words you can say out loud, or type the words to get the IP back.</p>
+
+<label for="input">IP address or words</label>
+<input id="input" autocomplete="off" spellcheck="false" autofocus
+       placeholder="e.g. 192.168.1.10 or ribbon panda actor attic">
+
+<div id="result" aria-live="polite"></div>
+<button id="copy" type="button" hidden>Copy</button>
+
+<p class="examples">Try:
+  <a href="?q=192.168.1.10">192.168.1.10</a>
+  <a href="?q=127.0.0.1">127.0.0.1</a>
+  <a href="?q=2001:db8::1">2001:db8::1</a>
+  <a href="?q=ribbon+panda+actor+attic">ribbon panda actor attic</a>
+</p>
+
+<footer>
+  Uses the default word list with no seed, the same as <code>python -m iploudly</code> without
+  <code>--seed</code>. Everything runs in your browser; nothing is sent anywhere.
+  This is an encoding, not encryption.
+  <a href="https://github.com/JulianHammerton/Julian.Public.IPLoudly">Source on GitHub</a>.
+</footer>
+
+<script src="iploudly.js"></script>
+<script>
+(function () {
+  var input = document.getElementById("input");
+  var result = document.getElementById("result");
+  var copy = document.getElementById("copy");
+  var output = "";
+
+  function update() {
+    output = "";
+    result.className = "";
+    result.textContent = "";
+    try {
+      var r = IPLoudly.convert(input.value);
+      if (r.kind === "empty") { copy.hidden = true; return; }
+      output = r.output;
+      var what = document.createElement("span");
+      what.className = "what";
+      what.textContent = r.kind === "ip" ? "Say:" : "IP address:";
+      result.appendChild(what);
+      result.appendChild(document.createTextNode(output));
+    } catch (e) {
+      result.className = "error";
+      result.textContent = e.message;
+    }
+    copy.hidden = output === "";
+    copy.textContent = "Copy";
+  }
+
+  copy.addEventListener("click", function () {
+    if (navigator.clipboard) navigator.clipboard.writeText(output).then(function () { copy.textContent = "Copied"; });
+  });
+  input.addEventListener("input", update);
+
+  // ?q=... (or ?ip=...) pre-fills the box, so the README can link straight to a conversion.
+  var params = new URLSearchParams(location.search);
+  input.value = params.get("q") || params.get("ip") || "";
+  update();
+})();
+</script>
+</body>
+</html>

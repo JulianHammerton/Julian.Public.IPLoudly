@@ -30,3 +30,11 @@ completed:
     acceptance: When using this project, the same words sequences might potentially be different ip addresses between projects
     completed: '2026-12-12'
     pull_request: https://github.com/JulianHammerton/Julian.Public.IPLoudly/pull/2
+  - key: IPLO-3
+    title: Github readme input boxes
+    description: If possible, I would like a text box on the readme where you can etner an ip address and it will convert it (based on the default values)
+    acceptance: |
+      User input to highlight behaviour on github readme page
+      https://github.com/JulianHammerton/Julian.Public.IPLoudly/tree/main
+    completed: '2026-12-12'
+    pull_request: https://github.com/JulianHammerton/Julian.Public.IPLoudly/pull/3
