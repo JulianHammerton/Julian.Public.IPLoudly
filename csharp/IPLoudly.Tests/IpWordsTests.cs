@@ -80,4 +80,44 @@ public class IpWordsTests
     [InlineData("fe80::1%eth0")]
     public void InvalidAddresses_Throw(string ip) =>
         Assert.Throws<FormatException>(() => IpWords.ToWords(ip));
+
+    [Fact]
+    public void SeededVectors_MatchPythonOutput()
+    {
+        var lines = File.ReadAllLines(Path.Combine(AppContext.BaseDirectory, "seeded_vectors.csv")).Skip(1)
+            .Where(l => l.Length > 0).ToList();
+        Assert.NotEmpty(lines);
+        foreach (var line in lines)
+        {
+            var parts = line.Split(',');
+            Assert.Equal(parts[2], IpWords.ToWords(parts[1], seed: parts[0]));
+            Assert.Equal(parts[1], IpWords.ToIp(parts[2], parts[0]));
+        }
+    }
+
+    [Fact]
+    public void Seed_ChangesWordsAndRoundTrips()
+    {
+        var rng = new Random(99);
+        for (var i = 0; i < 500; i++)
+        {
+            var v4 = new byte[4]; rng.NextBytes(v4);
+            var v6 = new byte[16]; rng.NextBytes(v6);
+            foreach (var bytes in new[] { v4, v6 })
+            {
+                var address = new IPAddress(bytes);
+                var words = IpWords.ToWords(address, seed: "projectA");
+                Assert.Equal(address, IpWords.ToAddress(words, "projectA"));
+            }
+        }
+        Assert.NotEqual(IpWords.ToWords("192.168.1.10", seed: "projectA"), IpWords.ToWords("192.168.1.10", seed: "projectB"));
+        Assert.NotEqual(IpWords.ToIp("ribbon panda actor attic", "projectA"), IpWords.ToIp("ribbon panda actor attic", "projectB"));
+    }
+
+    [Fact]
+    public void EmptyOrNullSeed_MeansUnscrambled()
+    {
+        Assert.Equal("ribbon panda actor attic", IpWords.ToWords("192.168.1.10", seed: ""));
+        Assert.Equal("192.168.1.10", IpWords.ToIp("ribbon panda actor attic", (string?)null));
+    }
 }

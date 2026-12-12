@@ -24,3 +24,9 @@ completed:
       These should map into an IP address
     completed: '2026-12-12'
     pull_request: https://github.com/JulianHammerton/Julian.Public.IPLoudly/pull/1
+  - key: IPLO-2
+    title: Seed input to randomise the word
+    description: I want to also include in a way to scramble the words, to obfiscate the real IP address.
+    acceptance: When using this project, the same words sequences might potentially be different ip addresses between projects
+    completed: '2026-12-12'
+    pull_request: https://github.com/JulianHammerton/Julian.Public.IPLoudly/pull/2

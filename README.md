@@ -25,8 +25,31 @@ words ([`python/iploudly/words.txt`](python/iploudly/words.txt)); word *n* stand
   test suites check the shared vectors in [`testdata/vectors.csv`](testdata/vectors.csv),
   so the two languages always give the same output.
 
+## Seed: scramble the words per project
+
+Pass an optional **seed** (any text, such as a project or group name) to scramble the mapping.
+With a seed, the same IP gives different words, and the same words decode to a different IP,
+than with another seed or with no seed. Both sides must use the same seed to decode.
+
+```
+python -m iploudly 192.168.1.10                      # ribbon panda actor attic
+python -m iploudly --seed projectA 192.168.1.10      # beetle pepper glove icicle
+python -m iploudly --seed projectB 192.168.1.10      # piano arrow apron apple
+python -m iploudly --seed projectB ribbon panda actor attic   # 123.83.233.83
+```
+
+The seed can also be set with the `IPLOUDLY_SEED` environment variable (`--seed` wins).
+An empty seed means no scrambling, so existing word sequences keep working.
+
+How it works: SHA-256 of the seed drives 16 seeded shuffles of the word list (one per byte
+position), and each word also depends on the previous one, so a repeated byte (such as the
+zeros in `2001:db8::1`) does not repeat the same word. Python and C# use the same algorithm,
+checked by [`testdata/seeded_vectors.csv`](testdata/seeded_vectors.csv).
+
 > Note: this is an encoding, not encryption. Anyone with the word list can decode the
 > words. It hides the digits from a casual listener but it does not keep the address secret.
+> A seed makes the words useless to someone who does not know the seed, but it is
+> obfuscation, not strong encryption: anyone who knows (or guesses) the seed can decode.
 
 ## Python (3.9+, no dependencies)
 
@@ -36,6 +59,8 @@ from iploudly import ip_to_words, words_to_ip
 ip_to_words("192.168.1.10")             # 'ribbon panda actor attic'
 ip_to_words("192.168.1.10", "-")        # 'ribbon-panda-actor-attic'
 words_to_ip("Ribbon-Panda-Actor-Attic")   # '192.168.1.10'
+ip_to_words("192.168.1.10", seed="projectA")               # 'beetle pepper glove icicle'
+words_to_ip("beetle pepper glove icicle", seed="projectA")  # '192.168.1.10'
 ```
 
 Command line (from `python/`, or anywhere after `pip install ./python`, which also installs an `iploudly` command):
@@ -55,6 +80,8 @@ using IPLoudly;
 IpWords.ToWords("192.168.1.10");          // "ribbon panda actor attic"
 IpWords.ToIp("ribbon panda actor attic");  // "192.168.1.10"
 IpWords.ToAddress("ribbon panda actor attic"); // System.Net.IPAddress
+IpWords.ToWords("192.168.1.10", seed: "projectA");        // "beetle pepper glove icicle"
+IpWords.ToIp("beetle pepper glove icicle", "projectA");   // "192.168.1.10"
 ```
 
 Command line: `cd csharp && dotnet run --project IPLoudly.Cli -- 192.168.1.10`
