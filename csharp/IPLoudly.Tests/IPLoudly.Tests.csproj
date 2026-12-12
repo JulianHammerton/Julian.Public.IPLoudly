@@ -19,6 +19,7 @@
   <ItemGroup>
     <!-- Same vectors the Python tests use: proves both languages agree. -->
     <None Include="..\..\testdata\vectors.csv" Link="vectors.csv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\testdata\seeded_vectors.csv" Link="seeded_vectors.csv" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

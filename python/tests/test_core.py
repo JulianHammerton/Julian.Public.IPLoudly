@@ -72,6 +72,36 @@ class ParsingTests(unittest.TestCase):
         self.assertEqual(words_to_bytes("acorn actor zebra zipper"), bytes([0, 1, 254, 255]))
 
 
+class SeedTests(unittest.TestCase):
+    def test_seeded_vectors(self):
+        with open(REPO / "testdata" / "seeded_vectors.csv", newline="", encoding="utf-8") as f:
+            rows = list(csv.DictReader(f))
+        self.assertTrue(rows)
+        for row in rows:
+            self.assertEqual(ip_to_words(row["ip"], seed=row["seed"]), row["words"])
+            self.assertEqual(words_to_ip(row["words"], seed=row["seed"]), row["ip"])
+
+    def test_seeded_round_trip(self):
+        rng = random.Random(99)
+        for _ in range(500):
+            for ip in (ipaddress.IPv4Address(rng.getrandbits(32)), ipaddress.IPv6Address(rng.getrandbits(128))):
+                self.assertEqual(words_to_ip(ip_to_words(ip, seed="projectA"), seed="projectA"), str(ip))
+
+    def test_every_word_sequence_decodes_and_seeds_differ(self):
+        words = "ribbon panda actor attic"
+        self.assertNotEqual(words_to_ip(words, seed="projectA"), words_to_ip(words, seed="projectB"))
+        self.assertNotEqual(words_to_ip(words, seed="projectA"), words_to_ip(words))
+        self.assertNotEqual(ip_to_words("192.168.1.10", seed="projectA"), ip_to_words("192.168.1.10"))
+
+    def test_empty_seed_is_unscrambled(self):
+        self.assertEqual(ip_to_words("192.168.1.10", seed=""), "ribbon panda actor attic")
+        self.assertEqual(words_to_ip("ribbon panda actor attic", seed=None), "192.168.1.10")
+
+    def test_seed_must_be_text(self):
+        with self.assertRaises(TypeError):
+            ip_to_words("1.2.3.4", seed=123)
+
+
 class CliTests(unittest.TestCase):
     def test_cli_both_directions(self):
         from contextlib import redirect_stdout
@@ -83,6 +113,16 @@ class CliTests(unittest.TestCase):
             self.assertEqual(main(["ribbon", "panda", "actor", "attic"]), 0)
             self.assertEqual(main(["ribbon-panda-actor-attic"]), 0)
         self.assertEqual(out.getvalue().split("\n")[:3], ["ribbon panda actor attic", "192.168.1.10", "192.168.1.10"])
+
+    def test_cli_seed(self):
+        from contextlib import redirect_stdout
+        from io import StringIO
+
+        out = StringIO()
+        with redirect_stdout(out):
+            self.assertEqual(main(["--seed", "projectA", "192.168.1.10"]), 0)
+            self.assertEqual(main(["--seed=projectA", "beetle", "pepper", "glove", "icicle"]), 0)
+        self.assertEqual(out.getvalue().split("\n")[:2], [ip_to_words("192.168.1.10", seed="projectA"), "192.168.1.10"])
 
 
 if __name__ == "__main__":
