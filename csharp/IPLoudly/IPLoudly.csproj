@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <RootNamespace>IPLoudly</RootNamespace>
+    <Description>Turn IP addresses into plain-English words and back again.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Single shared word list, also used by the Python package. -->
+    <EmbeddedResource Include="..\..\python\iploudly\words.txt" LogicalName="IPLoudly.words.txt" Link="words.txt" />
+  </ItemGroup>
+
+</Project>
