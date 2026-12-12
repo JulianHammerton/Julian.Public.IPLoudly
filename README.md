@@ -8,6 +8,22 @@ the words back into the address.
 2001:db8::1    <->  cabin actor badge puzzle acorn acorn acorn acorn acorn acorn acorn acorn acorn acorn acorn actor
 ```
 
+## Try it in your browser
+
+**[Open the IP Loudly converter](https://julianhammerton.github.io/Julian.Public.IPLoudly/)**:
+type an IP address to get the words, or type the words to get the IP back.
+It uses the default word list (no seed) and runs entirely in your browser.
+
+Jump straight to a conversion:
+[192.168.1.10](https://julianhammerton.github.io/Julian.Public.IPLoudly/?q=192.168.1.10) ·
+[127.0.0.1](https://julianhammerton.github.io/Julian.Public.IPLoudly/?q=127.0.0.1) ·
+[2001:db8::1](https://julianhammerton.github.io/Julian.Public.IPLoudly/?q=2001:db8::1) ·
+[ribbon panda actor attic](https://julianhammerton.github.io/Julian.Public.IPLoudly/?q=ribbon+panda+actor+attic)
+
+GitHub does not allow text boxes or scripts inside a README, so the converter is a small
+web page ([`docs/index.html`](docs/index.html)) published with GitHub Pages and linked from here.
+You can also open `docs/index.html` straight from a local copy of the repository.
+
 ## How it works
 
 Each byte of the address is replaced by one word from a fixed list of 256 simple English
@@ -87,3 +103,11 @@ IpWords.ToIp("beetle pepper glove icicle", "projectA");   // "192.168.1.10"
 Command line: `cd csharp && dotnet run --project IPLoudly.Cli -- 192.168.1.10`
 
 Tests: `cd csharp && dotnet test`
+
+## JavaScript (browser converter)
+
+[`docs/iploudly.js`](docs/iploudly.js) is a dependency-free copy of the default (unseeded)
+mapping used by the web page. It keeps its own copy of the word list, and its tests check that
+copy against `words.txt` and the shared vectors.
+
+Tests (Node.js 18+): `node --test docs/iploudly.test.js`
