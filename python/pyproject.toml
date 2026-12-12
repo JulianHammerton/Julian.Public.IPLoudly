@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "iploudly"
+version = "0.1.0"
+description = "Turn IP addresses into plain-English words and back again"
+requires-python = ">=3.9"
+
+[project.scripts]
+iploudly = "iploudly.__main__:main"
+
+[tool.setuptools]
+packages = ["iploudly"]
+
+[tool.setuptools.package-data]
+iploudly = ["words.txt"]
